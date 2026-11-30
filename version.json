@@ -1,0 +1,19 @@
+{
+  "version": "2.1.11-test1",
+  "build": "lu6jmf",
+  "date": "2026-11-30",
+  "tag": "v2.1.11-test1-lu6jmf",
+  "filename": "ESP32_v2.1.11-test1-lu6jmf.bin",
+  "fs_version": "2.1.11-test1",
+  "fs_build": "lu6jmf",
+  "fs_date": "2026-11-30",
+  "fs_filename": "littlefs.bin",
+  "md5": "bdfef5fa6514fe712052c896a0c1d941",
+  "size": 1820096,
+  "files": {
+    "ESP32_v2.1.11-test1-lu6jmf.bin": {
+      "md5": "bdfef5fa6514fe712052c896a0c1d941",
+      "size": 1820096
+    }
+  }
+}
