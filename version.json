@@ -1,25 +1,23 @@
 {
-  "version": "2.3.1-test3",
+  "version": "2.3.1-test4",
   "build": "lu6jmf",
   "date": "2026-12-07",
-  "tag": "v2.3.1-test3-lu6jmf",
-  "filename": "ESP32_NODISP_v2.3.1-test3-lu6jmf.bin",
-  "fs_version": "2.3.1-test3",
+  "tag": "v2.3.1-test4-lu6jmf",
+  "filename": "ESP32_NODISP_v2.3.1-test4-lu6jmf.bin",
+  "fs_version": "2.3.1-test4",
   "fs_build": "lu6jmf",
   "fs_date": "2026-12-07",
   "fs_filename": "littlefs.bin",
-  "md5": "c0d1a998b0d6345a19f328a21b5adb03",
-  "size": 1723424,
+  "md5": "3c92424ec21c52498fd63b71282da15d",
+  "size": 1732672,
   "files": {
-    "ESP32_v2.3.1-test3-lu6jmf.bin": {
-      "md5": "c0d1a998b0d6345a19f328a21b5adb03",
-      "size": 1723424
+    "ESP32_v2.3.1-test4-lu6jmf.bin": {
+      "md5": "3c92424ec21c52498fd63b71282da15d",
+      "size": 1732672
     },
-    "ESP32_NODISP_v2.3.1-test3-lu6jmf.bin": {
-      "md5": "c0d1a998b0d6345a19f328a21b5adb03",
-      "size": 1723424
+    "ESP32_NODISP_v2.3.1-test4-lu6jmf.bin": {
+      "md5": "3c92424ec21c52498fd63b71282da15d",
+      "size": 1732672
     }
-  },
-  "essential": true,
-  "essential_msg": "TEST - plain HTTP measurement"
+  }
 }
