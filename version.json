@@ -1,9 +1,25 @@
 {
-  "version": "2.3.1",
+  "version": "2.3.1-test1",
   "build": "lu6jmf",
   "date": "2026-12-07",
-  "tag": "v2.3.1-test",
-  "filename": "ESP32_v2.3.1-test.bin",
+  "tag": "v2.3.1-test1-lu6jmf",
+  "filename": "ESP32_NODISP_v2.3.1-test1-lu6jmf.bin",
+  "fs_version": "2.3.1-test1",
+  "fs_build": "lu6jmf",
+  "fs_date": "2026-12-07",
+  "fs_filename": "littlefs.bin",
+  "md5": "ff8b38bf1be3713c345924a04c298b80",
+  "size": 1721056,
+  "files": {
+    "ESP32_v2.3.1-test1-lu6jmf.bin": {
+      "md5": "ff8b38bf1be3713c345924a04c298b80",
+      "size": 1721056
+    },
+    "ESP32_NODISP_v2.3.1-test1-lu6jmf.bin": {
+      "md5": "ff8b38bf1be3713c345924a04c298b80",
+      "size": 1721056
+    }
+  },
   "essential": true,
-  "essential_msg": "TEST ONLY - fixes replies to messages relayed by an iGate. Do not install."
+  "essential_msg": "TEST - About page: OTA status text wraps instead of widening the page"
 }
