@@ -334,11 +334,12 @@ void APRS_sendPkt(void *_buffer, size_t length)
 
 void APRS_sendTNC2Pkt(const uint8_t *raw, size_t length)
 {
-    uint8_t data[300];
+    uint8_t data[AX25_FRAME_MAX_SIZE];
     int size=0;
     ax25frame frame;
-    ax25_encode(frame, (char *)raw, length);
-    size=hdlcFrame(data, 300, &AX25, &frame);
+    if (!ax25_encode(frame, (char *)raw, length))
+        return;
+    size=hdlcFrame(data, sizeof(data), &AX25, &frame);
     log_d("TX HDLC Fram size=%d",size);
     void *handle = NULL;
     if(size>0){
