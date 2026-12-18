@@ -17,7 +17,7 @@ int digiProcess(AX25Msg &Packet)
     // aprs_delay = 65535;
 
     j = 0;
-    if (Packet.len < 5)
+    if (Packet.len < 5 || Packet.rpt_count > AX25_MAX_RPT)
     {
         digiLog.ErPkts++;
         return 0; // NO DST
@@ -65,17 +65,16 @@ int digiProcess(AX25Msg &Packet)
                     }
                     if (Packet.rpt_flags & (1 << idx))
                         continue;
-                    for (j = idx; j < Packet.rpt_count; j++)
+                    if (Packet.rpt_count >= AX25_MAX_RPT)
                     {
-                        if (Packet.rpt_flags & (1 << j))
-                            break;
+                        digiLog.DropRx++;
+                        return 0;
                     }
-                    // Move current part to next part
-                    for (; j >= idx; j--)
+                    // Shift occupied entries only, preserving the rest of the path.
+                    for (j = Packet.rpt_count - 1; j >= idx; j--)
                     {
                         int n = j + 1;
-                        strcpy(&Packet.rpt_list[n].call[0], &Packet.rpt_list[j].call[0]);
-                        Packet.rpt_list[n].ssid = Packet.rpt_list[j].ssid;
+                        Packet.rpt_list[n] = Packet.rpt_list[j];
                         if (Packet.rpt_flags & (1 << j))
                             Packet.rpt_flags |= (1 << n);
                         else
@@ -191,17 +190,16 @@ int digiProcess(AX25Msg &Packet)
             }
             else
             {
-                for (j = idx; j < Packet.rpt_count; j++)
+                if (Packet.rpt_count >= AX25_MAX_RPT)
                 {
-                    if (Packet.rpt_flags & (1 << j))
-                        break;
+                    digiLog.DropRx++;
+                    return 0;
                 }
-                // Move current part to next part
-                for (; j >= idx; j--)
+                // Shift occupied entries only, preserving the rest of the path.
+                for (j = Packet.rpt_count - 1; j >= idx; j--)
                 {
                     int n = j + 1;
-                    strcpy(&Packet.rpt_list[n].call[0], &Packet.rpt_list[j].call[0]);
-                    Packet.rpt_list[n].ssid = Packet.rpt_list[j].ssid;
+                    Packet.rpt_list[n] = Packet.rpt_list[j];
                     if (Packet.rpt_flags & (1 << j))
                         Packet.rpt_flags |= (1 << n);
                     else

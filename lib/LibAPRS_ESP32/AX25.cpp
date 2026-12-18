@@ -530,7 +530,7 @@ endParseFx25Frame:
 			// Only increment rxFrameHead after successful validation
 			rxFrameHead = tempRxFrameHead + 1;
 			rxFrameHead %= FRAME_MAX_COUNT;
-			if(rxFrameHead == txFrameHead)
+			if(rxFrameHead == rxFrameTail)
 				rxFrameBufferFull = true;
 			return h;
 		}
@@ -1225,9 +1225,11 @@ char ax25_encode(ax25frame &frame, char *txt, int size)
     {
         // printf("p{:}=%d\r\n",p);
         // Get String APRS
-        memset(&frame.data, 0, sizeof(frame.data));
-        for (i = 0; i < (size - p); i++)
-            frame.data[i] = txt[p + i + 1];
+        const size_t payloadLen = size - p - 1;
+        if (payloadLen >= sizeof(frame.data))
+            return 0;
+        memcpy(frame.data, txt + p + 1, payloadLen);
+        frame.data[payloadLen] = '\0';
         p2 = strpos(txt, '>');
         if (p2 > 0 && p2 < size)
         {
@@ -1301,64 +1303,45 @@ uint8_t *ax25_putRaw(uint8_t *raw, AX25Ctx *ctx, uint8_t c)
 
 int hdlcFrame(uint8_t *outbuf, size_t outbuf_len, AX25Ctx *ctx, ax25frame *pkg)
 {
-    int i, j, c = 0;
-    int idx = 0;
-    uint8_t data = 0;
+    // Determine the frame size before writing any bytes.
+    const size_t maxAddresses = sizeof(pkg->header) / sizeof(pkg->header[0]);
+    size_t addressCount = 0;
+    while (addressCount < maxAddresses && pkg->header[addressCount].addr[0] != 0)
+        ++addressCount;
+
+    const size_t payloadLen = strnlen(pkg->data, sizeof(pkg->data));
+    if (addressCount < 2 || payloadLen == sizeof(pkg->data))
+        return 0;
+
+    const size_t frameLen = addressCount * 7 + 2 + payloadLen;
+    if (frameLen > outbuf_len || frameLen > AX25_FRAME_MAX_SIZE)
+        return 0;
+
+    // Mark the last address even when all eight repeater slots are occupied.
+    for (size_t i = 0; i < maxAddresses; ++i)
+        pkg->header[i].ssid &= 0xFE;
+    pkg->header[addressCount - 1].ssid |= 0x01;
+
     ctx->crc_out = CRC_CCIT_INIT_VAL;
-    int raw_count = 0;
-    uint8_t info[300];
-    //info[idx++] = HDLC_FLAG;
-
-    for (i = 0; i < 10; i++)
-        pkg->header[i].ssid &= 0xFE; // Clear All END Path
-    // Fix END path
-    for (i = 1; i < 10; i++)
+    size_t idx = 0;
+    for (size_t i = 0; i < addressCount; ++i)
     {
-        if (pkg->header[i].addr[0] == 0x00)
+        for (size_t j = 0; j < 6; ++j)
         {
-            pkg->header[i - 1].ssid |= 0x01;
-            break;
-        }
-    }
-
-    for (i = 0; i < 10; i++)
-    {
-        if (pkg->header[i].addr[0] == 0)
-            break;
-        for (j = 0; j < 6; j++)
-        {
-            data = (uint8_t)pkg->header[i].addr[j];
+            uint8_t data = (uint8_t)pkg->header[i].addr[j];
             if (data == 0)
                 data = 0x20;
-            // putchar(data);
-            data <<= 1;
-            ax25_putRaw(&info[idx++], ctx, data);
-            c++;
+            ax25_putRaw(&outbuf[idx++], ctx, data << 1);
         }
-        ax25_putRaw(&info[idx++], ctx, (uint8_t)pkg->header[i].ssid);
-        if (pkg->header[i].ssid & 0x01)
-            break;
+        ax25_putRaw(&outbuf[idx++], ctx, (uint8_t)pkg->header[i].ssid);
     }
 
-    ax25_putRaw(&info[idx++], ctx, AX25_CTRL_UI);      // Control field - 0x03 is APRS UI-frame
-    ax25_putRaw(&info[idx++], ctx, AX25_PID_NOLAYER3); // Protocol ID - 0xF0 is no layer 3
+    ax25_putRaw(&outbuf[idx++], ctx, AX25_CTRL_UI);
+    ax25_putRaw(&outbuf[idx++], ctx, AX25_PID_NOLAYER3);
+    for (size_t i = 0; i < payloadLen; ++i)
+        ax25_putRaw(&outbuf[idx++], ctx, (uint8_t)pkg->data[i]);
 
-    for (i = 0; i < strlen(pkg->data); i++)
-    {
-        ax25_putRaw(&info[idx++], ctx, (uint8_t)pkg->data[i]);
-    }
-
-    //uint8_t crcl = (ctx->crc_out & 0xff) ^ 0xff;
-    //uint8_t crch = (ctx->crc_out >> 8) ^ 0xff;
-    //ax25_putRaw(&info[idx++], ctx, crcl);
-    //ax25_putRaw(&info[idx++], ctx, crch);
-    //memcpy(ctx->buf, &info[1], idx - 1);
-    //ctx->frame_len = idx - 1;
-
-    //info[idx++] = HDLC_FLAG;
-    //int len = bit_stuffing(outbuf, outbuf_len, &info[0], idx);
-	memcpy(outbuf, &info[0], idx);
-    return idx;
+    return (int)idx;
 }
 
 bool Ax25NewRxFrames(void)
