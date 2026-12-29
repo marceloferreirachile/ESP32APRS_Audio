@@ -1,23 +1,23 @@
 {
-  "version": "2.3.1-test12",
+  "version": "2.3.3-compac-test6",
   "build": "lu6jmf",
-  "date": "2026-12-07",
-  "tag": "v2.3.1-test12-lu6jmf",
-  "filename": "ESP32_NODISP_v2.3.1-test12-lu6jmf.bin",
-  "fs_version": "2.3.1-test12",
+  "date": "2026-12-29",
+  "tag": "v2.3.3-compac-test6-lu6jmf",
+  "filename": "ESP32_NODISP_v2.3.3-compac-test6-lu6jmf.bin",
+  "fs_version": "2.3.3-compac-test6",
   "fs_build": "lu6jmf",
-  "fs_date": "2026-12-07",
+  "fs_date": "2026-12-29",
   "fs_filename": "littlefs.bin",
-  "md5": "b67ae63afb1cc9bc9ae3189f6d549338",
-  "size": 1734832,
+  "md5": "9b83e9d829c6fefee3e4096de6edbc74",
+  "size": 1736848,
   "files": {
-    "ESP32_v2.3.1-test12-lu6jmf.bin": {
-      "md5": "b67ae63afb1cc9bc9ae3189f6d549338",
-      "size": 1734832
+    "ESP32_v2.3.3-compac-test6-lu6jmf.bin": {
+      "md5": "9b83e9d829c6fefee3e4096de6edbc74",
+      "size": 1736848
     },
-    "ESP32_NODISP_v2.3.1-test12-lu6jmf.bin": {
-      "md5": "b67ae63afb1cc9bc9ae3189f6d549338",
-      "size": 1734832
+    "ESP32_NODISP_v2.3.3-compac-test6-lu6jmf.bin": {
+      "md5": "9b83e9d829c6fefee3e4096de6edbc74",
+      "size": 1736848
     }
   }
 }
